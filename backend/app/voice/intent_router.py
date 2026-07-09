@@ -14,6 +14,7 @@ class Intent(Enum):
     SYSTEM_COMMAND = "system_command"
     BROWSER_SEARCH = "browser_search"
     BROWSER_AUTOMATION = "browser_automation"
+    DESKTOP_CONTROL = "desktop_control"
     AI_CHAT = "ai_chat"
     FILE_OPERATION = "file_operation"
     VISION = "vision"
@@ -211,12 +212,36 @@ def classify_intent_result(text: str) -> IntentResult:
         vision_score = 0.0
         file_score = 0.0
 
+    # 7. DESKTOP_CONTROL
+    desktop_score = 0.0
+    desktop_reason = ""
+    desktop_verbs = ["minimize", "maximize", "restore", "focus"]
+    matched_desktop_verb = next((v for v in desktop_verbs if v in cleaned.split()), None)
+    matched_switch = "switch to" in cleaned or "switch to" in text.lower()
+
+    if matched_desktop_verb:
+        desktop_score = 0.97
+        desktop_reason = f"Matched desktop window action '{matched_desktop_verb}'"
+    elif matched_switch:
+        desktop_score = 0.97
+        desktop_reason = "Matched desktop window action 'switch to'"
+
+    # Suppress all other scores if a desktop control command matches
+    if (matched_desktop_verb or matched_switch) and desktop_score > 0.0:
+        system_score = 0.0
+        search_score = 0.0
+        chat_score = 0.0
+        vision_score = 0.0
+        file_score = 0.0
+        browser_auto_score = 0.0
+
     # Collect and sort scores
     scores = [
         (Intent.FILE_OPERATION, file_score, file_reason),
         (Intent.SYSTEM_COMMAND, system_score, system_reason),
         (Intent.BROWSER_SEARCH, search_score, search_reason),
         (Intent.BROWSER_AUTOMATION, browser_auto_score, browser_auto_reason),
+        (Intent.DESKTOP_CONTROL, desktop_score, desktop_reason),
         (Intent.VISION, vision_score, vision_reason),
         (Intent.AI_CHAT, chat_score, chat_reason)
     ]
@@ -226,8 +251,9 @@ def classify_intent_result(text: str) -> IntentResult:
         Intent.SYSTEM_COMMAND: 1,
         Intent.BROWSER_SEARCH: 2,
         Intent.BROWSER_AUTOMATION: 3,
-        Intent.VISION: 4,
-        Intent.AI_CHAT: 5
+        Intent.DESKTOP_CONTROL: 4,
+        Intent.VISION: 5,
+        Intent.AI_CHAT: 6
     }
     scores.sort(key=lambda x: (-x[1], priority_order[x[0]]))
 

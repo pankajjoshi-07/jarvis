@@ -23,7 +23,7 @@ class TestCommandRouter(unittest.TestCase):
         self.assertTrue(os.path.exists(notepad_path))
         self.assertIn("notepad.exe", notepad_path.lower())
 
-    @patch('app.voice.command_router.psutil.process_iter')
+    @patch('app.automation.application_controller.psutil.process_iter')
     def test_close_application_logic(self, mock_process_iter):
         # Create a mock process with name "notepad.exe"
         mock_proc = MagicMock()
@@ -37,7 +37,7 @@ class TestCommandRouter(unittest.TestCase):
         self.assertTrue(res)
         mock_proc.terminate.assert_called_once()
 
-    @patch('app.voice.command_router.psutil.process_iter')
+    @patch('app.automation.application_controller.psutil.process_iter')
     def test_close_app_not_running(self, mock_process_iter):
         # Iteration returns empty list (nothing running)
         mock_process_iter.return_value = []
@@ -60,6 +60,8 @@ class TestCommandRouter(unittest.TestCase):
             ("close notepad", "notepad.exe"),
             ("close calculator", "calc.exe"),
             ("close explorer", "explorer.exe"),
+            ("close settings", "ms-settings:"),
+            ("close setting", "ms-settings:"),
         ]
         
         for cmd_input, expected_exe in close_tests:

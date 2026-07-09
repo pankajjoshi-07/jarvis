@@ -5,7 +5,7 @@ Routes user query intents to the correct router handlers.
 
 from typing import Any
 from app.voice.intent_router import Intent
-from app.routers import ai_router, browser_router, file_router, vision_router
+from app.routers import ai_router, browser_router, file_router, vision_router, desktop_router
 from app.voice import command_router
 
 def dispatch(intent: Intent, text: str) -> Any:
@@ -18,6 +18,8 @@ def dispatch(intent: Intent, text: str) -> Any:
         return browser_router.search(text)
     elif intent == Intent.BROWSER_AUTOMATION:
         return browser_router.search(text)
+    elif intent == Intent.DESKTOP_CONTROL:
+        return desktop_router.route_desktop_command(text)
     elif intent == Intent.AI_CHAT:
         return ai_router.chat(text)
     elif intent == Intent.FILE_OPERATION:

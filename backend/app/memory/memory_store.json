@@ -2,15 +2,11 @@
   "short_term": [
     {
       "role": "user",
-      "content": "Search GitHub"
+      "content": "close chrome"
     },
     {
       "role": "user",
-      "content": "Search Google map"
-    },
-    {
-      "role": "user",
-      "content": "Thanks for watching!"
+      "content": "That's it.  I'll see you next time."
     },
     {
       "role": "assistant",
@@ -18,11 +14,19 @@
     },
     {
       "role": "user",
-      "content": "Open settings"
+      "content": "What did I store it from?"
+    },
+    {
+      "role": "assistant",
+      "content": "Clothes."
     },
     {
       "role": "user",
-      "content": "to loss"
+      "content": "Open Settings"
+    },
+    {
+      "role": "user",
+      "content": "Room"
     },
     {
       "role": "assistant",
@@ -30,7 +34,7 @@
     },
     {
       "role": "user",
-      "content": "Low setting"
+      "content": "Oh"
     },
     {
       "role": "assistant",
@@ -38,15 +42,31 @@
     },
     {
       "role": "user",
-      "content": "Open calculator"
+      "content": "Open Chrome"
     },
     {
       "role": "user",
-      "content": "Close calculator"
+      "content": "Okay"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, I didn't understand that."
     },
     {
       "role": "user",
-      "content": "Close calculator"
+      "content": "Thanks"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, I didn't understand that."
+    },
+    {
+      "role": "user",
+      "content": "close setting"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, I didn't understand that."
     },
     {
       "role": "user",
@@ -59,26 +79,6 @@
     {
       "role": "assistant",
       "content": "Sorry, I didn't understand that."
-    },
-    {
-      "role": "user",
-      "content": "Open Groom."
-    },
-    {
-      "role": "assistant",
-      "content": "Sorry, I didn't understand that."
-    },
-    {
-      "role": "user",
-      "content": "Chrome"
-    },
-    {
-      "role": "user",
-      "content": "Close Chrome"
-    },
-    {
-      "role": "user",
-      "content": "Let's go!"
     }
   ],
   "long_term": {}

@@ -107,5 +107,13 @@ class TestIntentRouter(unittest.TestCase):
         self.assertEqual(classify_intent("Open Google"), Intent.BROWSER_AUTOMATION)
         self.assertEqual(classify_intent("Open YouTube"), Intent.BROWSER_AUTOMATION)
 
+    def test_desktop_control_intent(self):
+        # Assert desktop window control commands map to DESKTOP_CONTROL
+        self.assertEqual(classify_intent("Minimize Chrome"), Intent.DESKTOP_CONTROL)
+        self.assertEqual(classify_intent("Maximize Chrome"), Intent.DESKTOP_CONTROL)
+        self.assertEqual(classify_intent("Restore Chrome"), Intent.DESKTOP_CONTROL)
+        self.assertEqual(classify_intent("Focus Chrome"), Intent.DESKTOP_CONTROL)
+        self.assertEqual(classify_intent("Switch to Chrome"), Intent.DESKTOP_CONTROL)
+
 if __name__ == "__main__":
     unittest.main()
