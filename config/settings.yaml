@@ -1,0 +1,53 @@
+# Aegis AI Application Settings
+
+app:
+  name: "Aegis AI"
+  version: "1.0.0"
+  debug: true
+  host: "127.0.0.1"
+  port: 8000
+  api_prefix: "/api/v1"
+  websocket_prefix: "/ws"
+
+database:
+  url: "sqlite:///./aegis_ai.db"
+  pool_size: 20
+  max_overflow: 10
+
+ai:
+  default_provider: "openai"  # "openai" or "ollama"
+  openai:
+    api_key: "OPENAI_API_KEY_PLACEHOLDER"
+    model: "gpt-4o"
+    temperature: 0.2
+    max_tokens: 2048
+  ollama:
+    base_url: "http://127.0.0.1:11434"
+    model: "llama3"
+    temperature: 0.2
+
+memory:
+  faiss_index_path: "./faiss_index"
+  embedding_model: "all-MiniLM-L6-v2"
+  dimension: 384
+  similarity_threshold: 0.6
+
+speech:
+  whisper:
+    model_size: "base"  # "tiny", "base", "small", "medium", "large"
+    device: "cpu"       # "cpu" or "cuda"
+    compute_type: "float32"
+  tts:
+    voice: "en-US-EmmaMultilingualNeural"
+    rate: "+0%"
+    volume: "+0%"
+
+vision:
+  ocr_languages: ["en"]
+  easyocr_gpu: false
+  screenshot_interval_sec: 2.0
+
+automation:
+  enable_ui_automation: true
+  mouse_speed_sec: 0.5
+  ui_cooldown_sec: 0.2

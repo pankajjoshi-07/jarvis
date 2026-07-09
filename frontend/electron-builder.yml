@@ -1,0 +1,17 @@
+appId: com.aegis.ai
+productName: Aegis AI
+directories:
+  output: dist
+  buildResources: build
+files:
+  - dist-electron/**/*
+  - dist/**/*
+  - package.json
+win:
+  target:
+    - nsis
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  runAfterFinish: true

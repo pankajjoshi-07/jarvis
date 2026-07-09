@@ -1,0 +1,42 @@
+# FastAPI Core
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.1
+pydantic[email]>=2.7.4
+pydantic-settings>=2.3.4
+websockets>=12.0
+
+# Database
+sqlalchemy>=2.0.30
+alembic>=1.13.1
+
+# AI & Planning
+openai>=1.35.3
+numpy>=1.26.4
+faiss-cpu>=1.8.0
+
+# Speech
+faster-whisper>=1.0.2
+edge-tts>=6.1.12
+pyaudio>=0.2.14
+openwakeword>=0.6.0
+onnxruntime>=1.18.0
+silero-vad>=6.1.0
+
+# Vision
+opencv-python>=4.10.0.84
+easyocr>=1.7.1
+pillow>=10.3.0
+mss>=9.0.2
+
+# Automation
+pywin32>=306; sys_platform == 'win32'
+pyautogui>=0.9.54
+psutil>=5.9.8
+comtypes>=1.4.4
+
+# System / Utilities
+pyyaml>=6.0.1
+python-multipart>=0.0.9
+pytest>=8.2.2
+httpx>=0.27.0
+rapidfuzz>=3.0.0

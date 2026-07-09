@@ -1,0 +1,32 @@
+
+> aegis-ai@1.0.0 build
+> tsc && vite build
+
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+[36mvite v5.4.21 [32mbuilding for production...[36m[39m
+[32mΓ£ô[39m 0 modules transformed.
+[36mvite v5.4.21 [32mbuilding for production...[36m[39m
+(node:9792) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Joshi/OneDrive/Desktop/agent/frontend/postcss.config.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Joshi\OneDrive\Desktop\agent\frontend\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+transforming...
+[32mΓ£ô[39m 3 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist-electron/main/[22m[36mindex.js  [39m[1m[2m13.31 kB[22m[1m[22m[2m Γöé gzip: 4.03 kB[22m[2m Γöé map: 25.03 kB[22m
+[32mΓ£ô built in 516ms[39m
+[36mvite v5.4.21 [32mbuilding for production...[36m[39m
+transforming...
+[32mΓ£ô[39m 2 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist-electron/preload/[22m[36mpreload.js  [39m[1m[2m2.06 kB[22m[1m[22m[2m Γöé gzip: 0.72 kB[22m[2m Γöé map: 4.21 kB[22m
+[32mΓ£ô built in 14ms[39m
+x Build failed in 558ms
+error during build:
+Could not resolve entry module "index.html".
+    at getRollupError (file:///C:/Users/Joshi/OneDrive/Desktop/agent/frontend/node_modules/rollup/dist/es/shared/parseAst.js:317:41)
+    at error (file:///C:/Users/Joshi/OneDrive/Desktop/agent/frontend/node_modules/rollup/dist/es/shared/parseAst.js:313:42)
+    at ModuleLoader.loadEntryModule (file:///C:/Users/Joshi/OneDrive/Desktop/agent/frontend/node_modules/rollup/dist/es/shared/node-entry.js:22188:20)
+    at async Promise.all (index 0)
