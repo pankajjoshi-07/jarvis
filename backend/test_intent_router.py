@@ -10,10 +10,10 @@ class TestIntentRouter(unittest.TestCase):
     def test_backward_compatibility_enum(self):
         # 1-10: Basic backward compatibility tests returning Intent Enum
         self.assertEqual(classify_intent("open notepad"), Intent.SYSTEM_COMMAND)
-        self.assertEqual(classify_intent("launch chrome"), Intent.SYSTEM_COMMAND)
+        self.assertEqual(classify_intent("open calculator"), Intent.SYSTEM_COMMAND)
         self.assertEqual(classify_intent("run calculator"), Intent.SYSTEM_COMMAND)
         self.assertEqual(classify_intent("shutdown system"), Intent.SYSTEM_COMMAND)
-        self.assertEqual(classify_intent("search for AI news"), Intent.BROWSER_SEARCH)
+        self.assertEqual(classify_intent("search for AI news"), Intent.BROWSER_AUTOMATION)
         self.assertEqual(classify_intent("find latest Nvidia GPU"), Intent.BROWSER_SEARCH)
         self.assertEqual(classify_intent("what is python"), Intent.AI_CHAT)
         self.assertEqual(classify_intent("who is Elon Musk"), Intent.AI_CHAT)
@@ -46,8 +46,8 @@ class TestIntentRouter(unittest.TestCase):
 
     def test_ambiguity_handling(self):
         # 26-35: Test ambiguous inputs returning Intent.UNKNOWN
-        # Example: "search python" (ambiguous between search and chat)
-        res_search = classify_intent_result("search python")
+        # Example: "find python" (ambiguous between search and chat)
+        res_search = classify_intent_result("find python")
         self.assertEqual(res_search.intent, Intent.UNKNOWN)
         self.assertEqual(res_search.match_score, 0.0)
         self.assertIn("Ambiguous between", res_search.reason)
@@ -96,6 +96,16 @@ class TestIntentRouter(unittest.TestCase):
         self.assertEqual(classify_intent("explain standard deviation"), Intent.AI_CHAT)
         self.assertEqual(classify_intent("google latest stock price"), Intent.BROWSER_SEARCH)
         self.assertEqual(classify_intent("lookup local restaurants"), Intent.BROWSER_SEARCH)
+
+    def test_browser_automation_precedence(self):
+        # Regression tests to verify SYSTEM_COMMAND takes precedence for Windows/Browser apps
+        self.assertEqual(classify_intent("Open Settings"), Intent.SYSTEM_COMMAND)
+        self.assertEqual(classify_intent("Open Explorer"), Intent.SYSTEM_COMMAND)
+        self.assertEqual(classify_intent("Open Notepad"), Intent.SYSTEM_COMMAND)
+        self.assertEqual(classify_intent("Open Chrome"), Intent.SYSTEM_COMMAND)
+        self.assertEqual(classify_intent("Open Edge"), Intent.SYSTEM_COMMAND)
+        self.assertEqual(classify_intent("Open Google"), Intent.BROWSER_AUTOMATION)
+        self.assertEqual(classify_intent("Open YouTube"), Intent.BROWSER_AUTOMATION)
 
 if __name__ == "__main__":
     unittest.main()

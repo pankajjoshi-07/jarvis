@@ -16,6 +16,8 @@ def dispatch(intent: Intent, text: str) -> Any:
         return command_router.route_command(text)
     elif intent == Intent.BROWSER_SEARCH:
         return browser_router.search(text)
+    elif intent == Intent.BROWSER_AUTOMATION:
+        return browser_router.search(text)
     elif intent == Intent.AI_CHAT:
         return ai_router.chat(text)
     elif intent == Intent.FILE_OPERATION:

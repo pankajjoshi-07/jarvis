@@ -3,6 +3,7 @@ Aegis AI Voice Intent Router.
 Parses speech transcriptions and classifies their intent using rule-based criteria.
 """
 
+import re
 from enum import Enum
 from typing import Optional
 from app.voice.logger import get_voice_logger
@@ -12,6 +13,7 @@ logger = get_voice_logger()
 class Intent(Enum):
     SYSTEM_COMMAND = "system_command"
     BROWSER_SEARCH = "browser_search"
+    BROWSER_AUTOMATION = "browser_automation"
     AI_CHAT = "ai_chat"
     FILE_OPERATION = "file_operation"
     VISION = "vision"
@@ -101,7 +103,7 @@ def classify_intent_result(text: str) -> IntentResult:
             file_reason = f"Matched potential file verb '{matched_file_verb}' without 'file' or 'folder' qualifier"
 
     # 2. SYSTEM_COMMAND
-    matched_app = next((app for app in ["notepad", "chrome", "edge", "calculator", "calc", "vscode", "settings", "control panel"] if app in cleaned), None)
+    matched_app = next((app for app in ["notepad", "calculator", "calc", "vscode", "settings", "control panel", "explorer", "google chrome", "chrome", "microsoft edge", "edge", "firefox", "brave", "opera"] if app in cleaned), None)
     matched_sys_verb = next((verb for verb in ["open", "launch", "start", "run", "close"] if verb in cleaned.split()), None)
     matched_power_verb = next((verb for verb in ["shutdown", "restart", "sleep", "lock", "reboot", "power off", "turn off"] if verb in cleaned), None)
 
@@ -141,7 +143,29 @@ def classify_intent_result(text: str) -> IntentResult:
         search_reason = f"Matched search indicator '{matched_search_indicator}'"
         is_chat_suppressed = True
 
-    # 4. VISION
+    # 5. BROWSER_AUTOMATION
+    browser_auto_score = 0.0
+    browser_auto_reason = ""
+    auto_patterns = [
+        r'^search\s+youtube\s+for\s+(.+)$',
+        r'^search\s+github\s+for\s+(.+)$',
+        r'^search\s+for\s+(.+)$',
+        r'^search\s+(.+)$',
+        r'^open\s+youtube$',
+        r'^open\s+google$',
+        r'^open\s+github$',
+        r'^new\s+tab$',
+        r'^close\s+tab$',
+        r'^refresh$',
+        r'^back$',
+        r'^forward$'
+    ]
+    matched_pattern = next((p for p in auto_patterns if re.match(p, cleaned, re.IGNORECASE) or re.match(p, text.lower().strip(), re.IGNORECASE)), None)
+    if matched_pattern:
+        browser_auto_score = 0.99
+        browser_auto_reason = f"Matched browser automation pattern '{matched_pattern}'"
+
+    # 6. VISION
     vision_score = 0.0
     vision_reason = ""
     matched_vision = next((kw for kw in VISION_KEYWORDS if kw in cleaned or kw in text.lower()), None)
@@ -175,11 +199,24 @@ def classify_intent_result(text: str) -> IntentResult:
         system_score = 0.0
         system_reason = ""
 
+    # Suppress browser automation if the command targets a Windows application/command
+    if matched_app or matched_power_verb:
+        browser_auto_score = 0.0
+
+    # Suppress all other scores if a browser automation command matches
+    if matched_pattern and browser_auto_score > 0.0:
+        system_score = 0.0
+        search_score = 0.0
+        chat_score = 0.0
+        vision_score = 0.0
+        file_score = 0.0
+
     # Collect and sort scores
     scores = [
         (Intent.FILE_OPERATION, file_score, file_reason),
         (Intent.SYSTEM_COMMAND, system_score, system_reason),
         (Intent.BROWSER_SEARCH, search_score, search_reason),
+        (Intent.BROWSER_AUTOMATION, browser_auto_score, browser_auto_reason),
         (Intent.VISION, vision_score, vision_reason),
         (Intent.AI_CHAT, chat_score, chat_reason)
     ]
@@ -188,8 +225,9 @@ def classify_intent_result(text: str) -> IntentResult:
         Intent.FILE_OPERATION: 0,
         Intent.SYSTEM_COMMAND: 1,
         Intent.BROWSER_SEARCH: 2,
-        Intent.VISION: 3,
-        Intent.AI_CHAT: 4
+        Intent.BROWSER_AUTOMATION: 3,
+        Intent.VISION: 4,
+        Intent.AI_CHAT: 5
     }
     scores.sort(key=lambda x: (-x[1], priority_order[x[0]]))
 

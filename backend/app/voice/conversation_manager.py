@@ -15,6 +15,7 @@ from app.voice.microphone import MicrophoneStream
 from app.voice.tts import TTSService
 from app.voice.intent_router import classify_intent_result, Intent
 from app.routers.dispatcher import dispatch
+from app.routers import browser_router
 from app.memory.memory_manager import add_conversation
 
 logger = get_voice_logger()
@@ -165,6 +166,14 @@ class ConversationManager:
                         reply = "Sorry, I didn't understand that."
                         add_conversation("assistant", reply)
                         self.tts_service.speak(reply, block=True)
+                    elif result.intent == Intent.BROWSER_AUTOMATION:
+                        logger.info("Detected Browser Automation Intent")
+                        logger.info("Executing Browser Router")
+                        dispatch_res = browser_router.search(transcription)
+                        if not dispatch_res:
+                            reply = "Sorry, I didn't understand that."
+                            add_conversation("assistant", reply)
+                            self.tts_service.speak(reply, block=True)
                     else:
                         dispatch_res = dispatch(result.intent, transcription)
                         if result.intent in (Intent.AI_CHAT, Intent.VISION):

@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 import winreg
+import psutil
 from typing import Optional
 from rapidfuzz import process, fuzz
 from app.voice.logger import get_voice_logger
@@ -31,6 +32,15 @@ COMMAND_MAP = {
     "restart": ("shutdown.exe", ["shutdown.exe", "/r", "/t", "10"]),
     "sleep": ("rundll32.exe", ["rundll32.exe", "powrprof.dll,SetSuspendState", "0", "1", "0"]),
     "lock computer": ("rundll32.exe", ["rundll32.exe", "user32.dll,LockWorkStation"]),
+    "close chrome": ("chrome.exe", "close"),
+    "close edge": ("msedge.exe", "close"),
+    "close firefox": ("firefox.exe", "close"),
+    "close brave": ("brave.exe", "close"),
+    "close opera": ("opera.exe", "close"),
+    "close vscode": ("Code.exe", "close"),
+    "close notepad": ("notepad.exe", "close"),
+    "close calculator": ("calc.exe", "close"),
+    "close explorer": ("explorer.exe", "close"),
 }
 
 # 50+ common speech variations mapped to standardized command keys
@@ -46,6 +56,9 @@ VARIATIONS = {
     "write notes": "open notepad",
     "start notepad": "open notepad",
     "launch notepad": "open notepad",
+    "close notepad": "close notepad",
+    "close note pad": "close notepad",
+    "exit notepad": "close notepad",
     
     # Chrome variations
     "google chrome": "open chrome",
@@ -147,6 +160,29 @@ VARIATIONS = {
     "lock screen": "lock computer",
     "lock system": "lock computer",
     "lock": "lock computer",
+
+    # Close application variations
+    "close chrome": "close chrome",
+    "close google chrome": "close chrome",
+    "exit chrome": "close chrome",
+    "close edge": "close edge",
+    "close microsoft edge": "close edge",
+    "exit edge": "close edge",
+    "close firefox": "close firefox",
+    "exit firefox": "close firefox",
+    "close brave": "close brave",
+    "exit brave": "close brave",
+    "close opera": "close opera",
+    "exit opera": "close opera",
+    "close vscode": "close vscode",
+    "close vs code": "close vscode",
+    "exit vscode": "close vscode",
+    "close calculator": "close calculator",
+    "close calc": "close calculator",
+    "exit calculator": "close calculator",
+    "close explorer": "close explorer",
+    "close file explorer": "close explorer",
+    "exit explorer": "close explorer",
 }
 
 def find_executable(name: str) -> Optional[str]:
@@ -156,32 +192,63 @@ def find_executable(name: str) -> Optional[str]:
     Caches resolved paths to avoid repeated disk/registry lookups.
     """
     if name in _EXE_CACHE:
+        logger.info(f"find_executable: Found '{name}' in cache -> '{_EXE_CACHE[name]}'")
         return _EXE_CACHE[name]
+
+    logger.info(f"find_executable: Resolving path for executable '{name}'")
 
     # 1. Check system PATH
     path = shutil.which(name)
+    logger.info(f"find_executable: PATH lookup result for '{name}' -> '{path}'")
     if path:
         _EXE_CACHE[name] = path
+        logger.info(f"find_executable: Resolved final path for '{name}' -> '{path}'")
         return path
 
     # 2. Check Windows Registry App Paths (HKEY_CURRENT_USER and HKEY_LOCAL_MACHINE)
-    for root in [winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE]:
-        try:
-            key_path = rf"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\{name}"
-            with winreg.OpenKey(root, key_path) as key:
-                val, _ = winreg.QueryValueEx(key, "")
-                if val and os.path.exists(val):
-                    _EXE_CACHE[name] = val
-                    return val
-        except Exception:
-            pass
+    # Query both 32-bit and 64-bit registry views to bypass WoW64 redirection
+    for root_name, root in [("HKCU", winreg.HKEY_CURRENT_USER), ("HKLM", winreg.HKEY_LOCAL_MACHINE)]:
+        for sam_name, sam in [("default", 0), ("64key", winreg.KEY_WOW64_64KEY), ("32key", winreg.KEY_WOW64_32KEY)]:
+            try:
+                key_path = rf"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\{name}"
+                logger.info(f"find_executable: Testing Registry App Path key '{root_name}\\{key_path}' (view: {sam_name})")
+                with winreg.OpenKey(root, key_path, 0, winreg.KEY_READ | sam) as key:
+                    val, _ = winreg.QueryValueEx(key, "")
+                    logger.info(f"find_executable: Registry query raw value -> '{val}'")
+                    if val:
+                        # Strip surrounding quotes if present in registry value
+                        val_cleaned = val.strip('"').strip("'")
+                        logger.info(f"find_executable: Registry query testing path -> '{val_cleaned}'")
+                        if os.path.exists(val_cleaned):
+                            _EXE_CACHE[name] = val_cleaned
+                            logger.info(f"find_executable: Registry lookup result -> SUCCESS: '{val_cleaned}'")
+                            logger.info(f"find_executable: Resolved final path for '{name}' -> '{val_cleaned}'")
+                            return val_cleaned
+                        else:
+                            logger.warning(f"find_executable: Path in registry does not exist: '{val_cleaned}'")
+            except Exception:
+                # Silently skip missing registry keys
+                pass
+
+    logger.info(f"find_executable: Registry lookup result -> FAILED")
 
     # 3. Check common folder structures
+    # Explicitly check C:\Program Files to bypass Wow64 redirection if running inside 32-bit Python on 64-bit Windows
     common_dirs = [
+        "C:\\Program Files",
+        "C:\\Program Files (x86)",
+        os.environ.get("ProgramW6432", "C:\\Program Files"),
         os.environ.get("ProgramFiles", "C:\\Program Files"),
         os.environ.get("ProgramFiles(x86)", "C:\\Program Files (x86)"),
         os.environ.get("LocalAppData", ""),
     ]
+    # Remove duplicate candidate directories and filter empty ones
+    unique_dirs = []
+    for cd in common_dirs:
+        if cd and cd not in unique_dirs:
+            unique_dirs.append(cd)
+
+    logger.info(f"find_executable: Candidate directories to search: {unique_dirs}")
     
     sub_paths = []
     name_lower = name.lower()
@@ -195,16 +262,51 @@ def find_executable(name: str) -> Optional[str]:
             r"Programs\Microsoft VS Code\bin\code.cmd"
         ]
 
-    for d in common_dirs:
-        if not d:
-            continue
+    for d in unique_dirs:
         for sp in sub_paths:
             full_path = os.path.join(d, sp)
+            logger.info(f"find_executable: Testing file path -> '{full_path}'")
             if os.path.exists(full_path):
                 _EXE_CACHE[name] = full_path
+                logger.info(f"find_executable: Resolved final path for '{name}' -> '{full_path}'")
                 return full_path
 
+    logger.info(f"find_executable: Resolved final path for '{name}' -> None")
     return None
+
+def close_application(executable_name: str) -> bool:
+    """
+    Terminates all running processes whose name matches the target executable name or its common variations.
+    Returns True if at least one process was terminated, False if the application was not running.
+    """
+    logger.info("Closing application...")
+    target_lower = executable_name.lower().strip()
+    
+    # Map friendly/generic target names to all possible process names
+    target_names = {target_lower}
+    if target_lower == "calc.exe":
+        target_names.update(["calculator.exe", "calculatorapp.exe"])
+    elif target_lower == "code.exe":
+        target_names.add("code.exe")
+    elif target_lower == "msedge.exe":
+        target_names.add("edge.exe")
+
+    found = False
+    for proc in psutil.process_iter(['name']):
+        try:
+            name = proc.info['name']
+            if name and name.lower() in target_names:
+                proc.terminate()
+                found = True
+        except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+            pass
+            
+    if found:
+        logger.info("Application closed successfully.")
+        return True
+    else:
+        logger.info("Application not running.")
+        return False
 
 def normalize_command(text: str) -> str:
     """Normalizes variation command phrases using a predefined map of 50+ speech variations."""
@@ -215,6 +317,27 @@ def normalize_command(text: str) -> str:
         return VARIATIONS[t]
         
     # Substring / fuzzy keyword check fallback
+    is_close = "close" in t or "exit" in t
+    if is_close:
+        if "notepad" in t or "note pad" in t:
+            return "close notepad"
+        if "chrome" in t:
+            return "close chrome"
+        if "edge" in t:
+            return "close edge"
+        if "calculator" in t or "calc" in t:
+            return "close calculator"
+        if "explorer" in t or "file manager" in t:
+            return "close explorer"
+        if "vscode" in t or "vs code" in t:
+            return "close vscode"
+        if "firefox" in t:
+            return "close firefox"
+        if "brave" in t:
+            return "close brave"
+        if "opera" in t:
+            return "close opera"
+
     if "notepad" in t or "note pad" in t or "note-pad" in t:
         return "open notepad"
     if "chrome" in t:
@@ -243,7 +366,7 @@ def normalize_command(text: str) -> str:
 def route_command(transcription: str) -> bool:
     """
     Fuzzy matches transcription text against supported commands.
-    Spawns processes on match and returns True, else returns False.
+    Spawns processes or closes applications on match, returning execution success status.
     """
     if not transcription:
         return False
@@ -264,6 +387,10 @@ def route_command(transcription: str) -> bool:
         if score >= 80.0:
             exe_name, cmd_args = COMMAND_MAP[matched_command]
             
+            # Application closing handler
+            if cmd_args == "close":
+                return close_application(exe_name)
+
             if ":" in exe_name:
                 exe_path = exe_name
             else:
