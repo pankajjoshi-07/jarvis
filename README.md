@@ -47,7 +47,7 @@ Aegis AI is a production-ready, highly scalable Windows AI Desktop Operating Ass
 - **Frontend**: Electron (30+), React 18, TypeScript, TailwindCSS, Framer Motion, React Query, Zustand
 - **Backend**: Python 3.12, FastAPI, WebSockets, SQLite (via SQLAlchemy), Pydantic v2
 - **Speech**: Faster Whisper (speech-to-text), Edge TTS (text-to-speech)
-- **AI**: OpenAI API (online GPT planner) & Ollama (offline local LLM capability)
+- **AI**: OpenAI API  & Ollama (offline local LLM capability)
 - **Memory**: FAISS (vector semantic database) & SQLite (relational storage)
 - **Automation**: Win32 API (`pywin32`), UI Automation API (`comtypes`), `pyautogui` for mouse/keyboard inputs, and `psutil` for process telemetry.
 - **Vision**: OpenCV (visual layout match) & EasyOCR (optical character recognition)
